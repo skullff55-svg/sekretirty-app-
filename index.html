@@ -17,6 +17,7 @@ input{padding:12px;width:92%;margin:6px 0;border-radius:10px;border:none;font-si
 button.main{padding:12px 16px;margin:5px;border:none;border-radius:10px;background:#00ff88;font-weight:bold;font-size:16px}
 button.orange{background:#ff7900;color:#fff}
 button.whats{background:#25d366;color:#fff}
+button.trial{background:#8e2de2;color:#fff;width:92%;font-size:18px}
 #stopBtn{background:red;color:#fff;display:none;font-size:20px;padding:18px 30px;border:none;border-radius:12px}
 ul{list-style:none;padding:0}
 li{background:rgba(0,0,0,.55);margin:10px auto;padding:12px;border-radius:10px;width:92%;display:flex;justify-content:space-between;align-items:center;text-align:right;box-sizing:border-box}
@@ -108,6 +109,8 @@ a{text-decoration:none}
 <div id="subPage" class="page">
 <div class="card" style="text-align:center">
 <h3>👑 اشتراك سكرتيرتي برو</h3>
+<button id="trialBtn" class="main trial" onclick="startTrial()">🎁 جرب برو 7 أيام مجانًا</button>
+<p id="trialText">من غير ما تدفع حاجة، مرة واحدة بس</p>
 <button class="main plan selected" onclick="selectPlan(49,'شهر',this)">شهر - 49 جنيه</button><br>
 <button class="main plan" onclick="selectPlan(169,'4 شهور',this)">4 شهور - 169 جنيه 🔥<br><small>بدل 196، وفر 27 جنيه</small></button><br>
 <button class="main plan" onclick="selectPlan(499,'سنة',this)">سنة - 499 جنيه 👑<br><small>بدل 588، وفر 89 جنيه</small></button>
@@ -169,13 +172,25 @@ function showXP(){
  document.getElementById("xpBar").style.width=(xp%100)+"%";
  document.getElementById("subStatus").textContent=subscribed?"✅ انت برو 👑 فاضلك "+Math.ceil((subUntil-Date.now())/86400000)+" يوم":"انت على الخطة المجانية";
  document.getElementById("subBox").style.display=subscribed?"none":"block";
+ let trialUsed=localStorage.getItem("trialUsed")==="1";
+ document.getElementById("trialBtn").style.display=(trialUsed||subscribed)?"none":"inline-block";
+ document.getElementById("trialText").style.display=(trialUsed||subscribed)?"none":"block";
+}
+function startTrial(){
+ if(localStorage.getItem("trialUsed")==="1")return alert("❌ انت خدت الـ 7 أيام المجانية قبل كده");
+ localStorage.setItem("trialUsed","1");
+ subUntil=Math.max(Date.now(),subUntil)+7*24*60*60*1000;
+ subscribed=true;
+ localStorage.setItem("mySubUntil",subUntil);
+ showXP();beep();
+ alert("🎉 مبروك! البرو اتفعل 7 أيام مجانًا 👑 جرب الخلفية الذهبية");
 }
 function addXP(n){
  let before=level();xp+=n;localStorage.setItem("myXP",xp);showXP();
  if(level()>before){beep();alert("🎉 مبروك! طلعت للمستوى "+level())}
 }
 function setTheme(bg,pro){
- if(pro&&!subscribed)return alert("👑 الخلفية دي للمشتركين بس، اشترك من صفحة الاشتراك");
+ if(pro&&!subscribed)return alert("👑 الخلفية دي للمشتركين بس، جرب 7 أيام مجانًا من صفحة الاشتراك");
  localStorage.removeItem("myBgImage");
  document.body.style.backgroundImage="none";
  document.body.style.background=bg;localStorage.setItem("myTheme",bg);
