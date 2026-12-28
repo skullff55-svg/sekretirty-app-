@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>سكرتيرتي</title>
 <style>
-body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:15px;margin:0;min-height:100vh;box-sizing:border-box;background-size:cover;background-position:center;background-attachment:fixed}
+body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:15px;margin:0;min-height:100vh;box-sizing:border-box;transition:background .4s;background-size:cover;background-position:center;background-attachment:fixed}
 h1{color:#00ff88;text-shadow:0 2px 6px #000}
 #clock{font-size:42px;font-weight:bold;color:#00ff88;text-shadow:0 2px 6px #000}
 #date,#levelBadge{color:#fff;text-shadow:0 1px 4px #000;margin-bottom:6px}
@@ -26,10 +26,11 @@ li button{border:none;border-radius:8px;padding:8px;font-weight:bold;margin:2px}
 .theme{width:70px;height:70px;border-radius:14px;border:3px solid #fff;margin:6px;cursor:pointer;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000}
 .bar{background:rgba(255,255,255,.25);border-radius:20px;height:24px;width:92%;margin:10px auto;overflow:hidden}
 .bar div{background:#00ff88;height:100%;width:0%;transition:width .5s}
-.price{font-size:44px;font-weight:bold;color:#ffd700;text-align:center}
 .paynum{font-size:30px;font-weight:bold;color:#ff7900;text-align:center;letter-spacing:2px;direction:ltr}
 .upload{display:inline-block;padding:12px 16px;margin:5px;border-radius:10px;background:#00ff88;color:#000;font-weight:bold;font-size:16px;cursor:pointer}
 a{text-decoration:none}
+.plan{width:92%;font-size:18px}
+.plan.selected{background:#ffd700}
 </style>
 </head>
 <body>
@@ -37,6 +38,7 @@ a{text-decoration:none}
 <div id="clock">--:--:--</div>
 <div id="date"></div>
 <div id="levelBadge"></div>
+
 <div class="nav">
 <button class="active" onclick="page('home',this)">الرئيسية 🏠</button>
 <button onclick="page('tasksPage',this)">المهام 📋</button>
@@ -45,7 +47,9 @@ a{text-decoration:none}
 <button onclick="page('xpPage',this)">مستواي ⭐</button>
 <button onclick="page('subPage',this)">الاشتراك 👑</button>
 </div>
+
 <button id="stopBtn" onclick="stopAlarm()">⏹️ وقف المنبه</button>
+
 <div id="home" class="page active">
 <div class="card">
 <h3>ده برنامج إيه؟ 🤔</h3>
@@ -62,6 +66,7 @@ a{text-decoration:none}
 </div>
 <button class="main" onclick="testSound()">جرب صوت المنبه 🔊</button>
 </div>
+
 <div id="tasksPage" class="page">
 <p>دوس على الخانة واستخدم مايك الكيبورد 🎤</p>
 <input id="taskInput" placeholder="عندك إيه؟ مثال: درس فيزياء">
@@ -69,7 +74,12 @@ a{text-decoration:none}
 <button class="main" onclick="addTask()">إضافة ➕</button>
 <ul id="taskList"></ul>
 </div>
-<div id="archivePage" class="page"><h3>🗂️ المهام اللي خلصتها</h3><ul id="archiveList"></ul></div>
+
+<div id="archivePage" class="page">
+<h3>🗂️ المهام اللي خلصتها</h3>
+<ul id="archiveList"></ul>
+</div>
+
 <div id="themePage" class="page">
 <h3>🎨 اختار الخلفية</h3>
 <button class="theme" style="background:#111" onclick="setTheme('#111',false)">داكن</button>
@@ -79,39 +89,54 @@ a{text-decoration:none}
 <button class="theme" style="background:linear-gradient(135deg,#ff512f,#dd2476)" onclick="setTheme('linear-gradient(135deg,#ff512f,#dd2476)',true)">غروب 👑</button>
 <button class="theme" style="background:linear-gradient(135deg,#bf953f,#fcf6ba,#aa771c)" onclick="setTheme('linear-gradient(135deg,#bf953f,#fcf6ba,#aa771c)',true)">ذهبي 👑</button>
 <p>اللي عليها 👑 للمشتركين بس</p>
-<label class="upload">📷 اختار صورة من المعرض<input type="file" accept="image/*" onchange="uploadBg(event)" style="display:none"></label><br>
+<label class="upload">📷 اختار صورة من المعرض
+<input type="file" accept="image/*" onchange="uploadBg(event)" style="display:none">
+</label><br>
 <button class="main" onclick="removeBg()">رجوع للخلفية الأساسية</button>
 </div>
+
 <div id="xpPage" class="page">
 <div class="card" style="text-align:center">
 <div style="font-size:60px">⭐</div>
-<h2 id="levelTitle"></h2><p id="xpText"></p>
+<h2 id="levelTitle"></h2>
+<p id="xpText"></p>
 <div class="bar"><div id="xpBar"></div></div>
 <p>إضافة مهمة: +10 XP<br>إنهاء مهمة: +50 XP<br>كل 100 XP = مستوى جديد 🚀</p>
 </div>
 </div>
+
 <div id="subPage" class="page">
-<div class="card">
-<h3 style="text-align:center">👑 اشتراك سكرتيرتي برو</h3>
-<div class="price">49 جنيه</div>
-<p style="text-align:center">في الشهر</p>
-✅ خلفيات حصرية 👑<br>✅ دعم التطبيق وتطويره<br>✅ مميزات جديدة أول بأول
+<div class="card" style="text-align:center">
+<h3>👑 اشتراك سكرتيرتي برو</h3>
+<button class="main plan selected" onclick="selectPlan(49,'شهر',this)">شهر - 49 جنيه</button><br>
+<button class="main plan" onclick="selectPlan(169,'4 شهور',this)">4 شهور - 169 جنيه 🔥<br><small>بدل 196، وفر 27 جنيه</small></button><br>
+<button class="main plan" onclick="selectPlan(499,'سنة',this)">سنة - 499 جنيه 👑<br><small>بدل 588، وفر 89 جنيه</small></button>
+<p id="planText">اخترت: شهر بـ 49 جنيه</p>
+<p style="text-align:right">✅ خلفيات حصرية 👑<br>✅ دعم التطبيق وتطويره<br>✅ مميزات جديدة أول بأول</p>
 </div>
 <div id="subBox">
 <div class="card" style="text-align:center">
 <h3>🟠 ادفع أورانج كاش</h3>
-<p>حوّل <b>49 جنيه</b> على الرقم ده:</p>
+<p>حوّل <b id="payAmount">49 جنيه</b> على الرقم ده:</p>
 <div class="paynum">01212199971</div>
 <button class="main orange" onclick="copyNumber()">نسخ الرقم 📋</button><br>
-<p style="text-align:right">1️⃣ حوّل 49 جنيه أورانج كاش على الرقم<br>2️⃣ خد سكرين شوت للتحويل<br>3️⃣ ابعته واتساب، وهيوصلك كود التفعيل</p>
-<a href="https://wa.me/201212199971" target="_blank"><button class="main whats">ابعت سكرين شوت واتساب 💬</button></a>
+<p style="text-align:right">
+1️⃣ اختار الباقة اللي فوق<br>
+2️⃣ حوّل تمنها أورانج كاش على الرقم<br>
+3️⃣ خد سكرين شوت للتحويل<br>
+4️⃣ ابعته واتساب، وهيوصلك كود التفعيل
+</p>
+<a id="waBtn" href="https://wa.me/201212199971" target="_blank">
+<button class="main whats">ابعت سكرين شوت واتساب 💬</button>
+</a>
 </div>
 <p>وصلك كود التفعيل؟ اكتبه هنا:</p>
-<input id="codeInput" placeholder="كود التفعيل مثال: SEK-XXXX-XXXX">
+<input id="codeInput" placeholder="كود التفعيل">
 <button class="main" onclick="activate()">تفعيل الاشتراك 👑</button>
 </div>
 <p id="subStatus"></p>
 </div>
+
 <script>
 let tasks=JSON.parse(localStorage.getItem("myTasks5"))||[];
 let xp=parseInt(localStorage.getItem("myXP"))||0;
@@ -119,32 +144,156 @@ let subUntil=parseInt(localStorage.getItem("mySubUntil"))||0;
 let subscribed=Date.now()<subUntil;
 let alarmTimer=null,audioCtx=null;
 let titles=["مبتدئ 🌱","منظم 📋","نشيط ⚡","محترف 🔥","أسطورة 👑"];
-let validHashes=["8959338430043945","4098029747269641","5229227668063733","5908754914864951","5217381249543722","8408047540429334","5276337669597125","31099317798590","2926587086188886","4220034261576150","2017947964673227","4162695604416283","2146106969523665","8045110595266679","300650325036139","763237699547474","197370348372353","3574706207004029","6452599880015363","1277654991570071"];
-function hashCode(s,seed){seed=seed||7;let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
+let validHashes=["8959338430043945","4098029747269641","5229227668063733","5908754914864951","5217381249543722","8408047540429334","5276337669597125","31099317798590","2926587086188886","4220034261576150","2017947964673227","4162695604416283","2146106969523665","8045110595266679","300650325036139","763237699547474","197370348372353","3574706207004029","6452599880015363","1277654991570071","5128263300040466","4827672526674108","2409334383014395","1421837769803781","4671759537501241","956207613457391","6350804339559520","7537491568574383","4602704339329671","1387690335214388","4688930389236094","3725121324248681","6485699585716514","6994828879389935","791982182825402","3660620439546706","5499955505587399","8143281472827185","42949155756712","2566816591020429","8713895670185025","7443895288188369","54699117024444","3317718691760037","859930384542786","2179310206575202","8406335574677015","2481509617827334","8817951070494671","227240094128553"];
+function hashCode(s,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
+
 document.body.style.background=localStorage.getItem("myTheme")||"#111";
-function page(id,btn){document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active")});document.querySelectorAll(".nav button").forEach(function(b){b.classList.remove("active")});document.getElementById(id).classList.add("active");btn.classList.add("active")}
-setInterval(function(){let n=new Date();document.getElementById("clock").textContent=n.toLocaleTimeString("ar-EG");document.getElementById("date").textContent=n.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})},1000);
+
+function page(id,btn){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ document.getElementById(id).classList.add("active");btn.classList.add("active");
+}
+setInterval(()=>{
+ let n=new Date();
+ document.getElementById("clock").textContent=n.toLocaleTimeString("ar-EG");
+ document.getElementById("date").textContent=n.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+},1000);
+
 function level(){return Math.floor(xp/100)+1}
-function showXP(){subscribed=Date.now()<subUntil;let lv=level(),title=titles[Math.min(lv-1,titles.length-1)];document.getElementById("levelBadge").textContent="⭐ المستوى "+lv+" | "+title+" | "+xp+" XP"+(subscribed?" | 👑 برو":"");document.getElementById("levelTitle").textContent="المستوى "+lv+" - "+title;document.getElementById("xpText").textContent=xp+" XP، فاضلك "+(100-(xp%100))+" على المستوى اللي بعده";document.getElementById("xpBar").style.width=(xp%100)+"%";document.getElementById("subStatus").textContent=subscribed?"✅ انت برو 👑 فاضلك "+Math.ceil((subUntil-Date.now())/86400000)+" يوم على انتهاء الاشتراك":"انت على الخطة المجانية";document.getElementById("subBox").style.display=subscribed?"none":"block"}
-function addXP(n){let before=level();xp+=n;localStorage.setItem("myXP",xp);showXP();if(level()>before){beep();alert("🎉 مبروك! طلعت للمستوى "+level())}}
-function setTheme(bg,pro){subscribed=Date.now()<subUntil;if(pro&&!subscribed)return alert("👑 الخلفية دي للمشتركين بس، اشترك بـ 49 جنيه من صفحة الاشتراك");localStorage.removeItem("myBgImage");document.body.style.backgroundImage="none";document.body.style.background=bg;localStorage.setItem("myTheme",bg)}
-function applyBgImage(data){document.body.style.backgroundImage="url("+data+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed"}
-function uploadBg(event){let file=event.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=function(e){let img=new Image();img.onload=function(){let canvas=document.createElement("canvas");let scale=Math.min(1,1080/img.width);canvas.width=img.width*scale;canvas.height=img.height*scale;canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);let data=canvas.toDataURL("image/jpeg",0.8);try{localStorage.setItem("myBgImage",data)}catch(err){}applyBgImage(data);alert("✅ الخلفية اتغيرت")};img.src=e.target.result};reader.readAsDataURL(file)}
-function removeBg(){localStorage.removeItem("myBgImage");document.body.style.backgroundImage="none";document.body.style.background=localStorage.getItem("myTheme")||"#111"}
-function copyNumber(){let num="01212199971";if(navigator.clipboard){navigator.clipboard.writeText(num).then(function(){alert("✅ الرقم اتنسخ: "+num)})}else{prompt("انسخ الرقم ده:",num)}}
-function activate(){let code=document.getElementById("codeInput").value.trim().toUpperCase();let used=JSON.parse(localStorage.getItem("usedCodes"))||[];if(used.includes(code))return alert("❌ الكود ده اتستخدم قبل كده على الجهاز ده");if(validHashes.includes(hashCode(code))){subUntil=Date.now()+30*24*60*60*1000;subscribed=true;localStorage.setItem("mySubUntil",subUntil);used.push(code);localStorage.setItem("usedCodes",JSON.stringify(used));showXP();beep();alert("🎉 مبروك! اشتراكك اتفعل لمدة شهر 👑")}else alert("❌ الكود غلط، اتأكد منه وحاول تاني")}
+function showXP(){
+ let lv=level(),title=titles[Math.min(lv-1,titles.length-1)];
+ document.getElementById("levelBadge").textContent="⭐ المستوى "+lv+" | "+title+" | "+xp+" XP"+(subscribed?" | 👑 برو":"");
+ document.getElementById("levelTitle").textContent="المستوى "+lv+" - "+title;
+ document.getElementById("xpText").textContent=xp+" XP، فاضلك "+(100-(xp%100))+" على المستوى اللي بعده";
+ document.getElementById("xpBar").style.width=(xp%100)+"%";
+ document.getElementById("subStatus").textContent=subscribed?"✅ انت برو 👑 فاضلك "+Math.ceil((subUntil-Date.now())/86400000)+" يوم":"انت على الخطة المجانية";
+ document.getElementById("subBox").style.display=subscribed?"none":"block";
+}
+function addXP(n){
+ let before=level();xp+=n;localStorage.setItem("myXP",xp);showXP();
+ if(level()>before){beep();alert("🎉 مبروك! طلعت للمستوى "+level())}
+}
+function setTheme(bg,pro){
+ if(pro&&!subscribed)return alert("👑 الخلفية دي للمشتركين بس، اشترك من صفحة الاشتراك");
+ localStorage.removeItem("myBgImage");
+ document.body.style.backgroundImage="none";
+ document.body.style.background=bg;localStorage.setItem("myTheme",bg);
+}
+function applyBgImage(data){
+ document.body.style.backgroundImage="url("+data+")";
+ document.body.style.backgroundSize="cover";
+ document.body.style.backgroundPosition="center";
+ document.body.style.backgroundAttachment="fixed";
+}
+function uploadBg(event){
+ let file=event.target.files[0];
+ if(!file)return;
+ let reader=new FileReader();
+ reader.onload=function(e){
+  let img=new Image();
+  img.onload=function(){
+   let canvas=document.createElement("canvas");
+   let scale=Math.min(1,1080/img.width);
+   canvas.width=img.width*scale;canvas.height=img.height*scale;
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   let data=canvas.toDataURL("image/jpeg",0.8);
+   try{localStorage.setItem("myBgImage",data)}catch(err){}
+   applyBgImage(data);
+   alert("✅ الخلفية اتغيرت");
+  };
+  img.src=e.target.result;
+ };
+ reader.readAsDataURL(file);
+}
+function removeBg(){
+ localStorage.removeItem("myBgImage");
+ document.body.style.backgroundImage="none";
+ document.body.style.background=localStorage.getItem("myTheme")||"#111";
+}
+function copyNumber(){
+ let num="01212199971";
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(num).then(()=>alert("✅ الرقم اتنسخ: "+num));
+ }else{
+  prompt("انسخ الرقم ده:",num);
+ }
+}
+function selectPlan(amount,name,btn){
+ document.querySelectorAll(".plan").forEach(b=>b.classList.remove("selected"));
+ btn.classList.add("selected");
+ document.getElementById("payAmount").textContent=amount+" جنيه";
+ document.getElementById("planText").textContent="اخترت: "+name+" بـ "+amount+" جنيه";
+ document.getElementById("waBtn").href="https://wa.me/201212199971?text="+encodeURIComponent("أنا حولت "+amount+" جنيه اشتراك سكرتيرتي برو "+name+"، وده سكرين شوت التحويل");
+}
+function activate(){
+ let code=document.getElementById("codeInput").value.trim().toUpperCase();
+ let used=JSON.parse(localStorage.getItem("usedCodes"))||[];
+ if(used.includes(code))return alert("❌ الكود ده اتستخدم قبل كده");
+ if(validHashes.includes(hashCode(code))){
+  let days=code.startsWith("SEK4")?120:code.startsWith("SEKY")?365:30;
+  subUntil=Math.max(Date.now(),subUntil)+days*24*60*60*1000;
+  subscribed=true;
+  localStorage.setItem("mySubUntil",subUntil);
+  used.push(code);localStorage.setItem("usedCodes",JSON.stringify(used));
+  showXP();beep();
+  alert("🎉 مبروك! اشتراكك اتفعل لمدة "+days+" يوم 👑");
+ }else alert("❌ الكود غلط، اتأكد منه وحاول تاني");
+}
+
 function save(){localStorage.setItem("myTasks5",JSON.stringify(tasks))}
-function show(){let l=document.getElementById("taskList"),a=document.getElementById("archiveList");l.innerHTML="";a.innerHTML="";tasks.forEach(function(t,i){let when=t.time?new Date(t.time).toLocaleString("ar-EG"):"من غير منبه";let btns=t.archived?'<button class="del" onclick="del('+i+')">حذف ❌</button>':'<button class="done" onclick="archive('+i+')">تم ✅</button><button class="del" onclick="del('+i+')">❌</button>';let html="<li><div>"+t.text+"<small>⏰ "+when+"</small></div><div>"+btns+"</div></li>";if(t.archived)a.innerHTML+=html;else l.innerHTML+=html});if(!l.innerHTML)l.innerHTML="<p>مفيش مهام، ضيف أول مهمة 👆</p>";if(!a.innerHTML)a.innerHTML="<p>الأرشيف فاضي لسه</p>"}
-function addTask(){let input=document.getElementById("taskInput"),time=document.getElementById("timeInput").value;if(!input.value.trim())return alert("اكتب المهمة الأول");if(time&&new Date(time)<=new Date())return alert("المعاد ده عدى، اختار معاد بعد دلوقتي");tasks.push({text:input.value,time:time,notified:false,archived:false});save();show();speak("تمام سجلت "+input.value);input.value="";addXP(10)}
+function show(){
+ let l=document.getElementById("taskList"),a=document.getElementById("archiveList");
+ l.innerHTML="";a.innerHTML="";
+ tasks.forEach((t,i)=>{
+  let html=`<li><div>${t.text}<small>⏰ ${t.time?new Date(t.time).toLocaleString("ar-EG"):"من غير منبه"}</small></div><div>${t.archived?`<button class="del" onclick="del(${i})">حذف ❌</button>`:`<button class="done" onclick="archive(${i})">تم ✅</button><button class="del" onclick="del(${i})">❌</button>`}</div></li>`;
+  if(t.archived)a.innerHTML+=html;else l.innerHTML+=html;
+ });
+ if(!l.innerHTML)l.innerHTML="<p>مفيش مهام، ضيف أول مهمة 👆</p>";
+ if(!a.innerHTML)a.innerHTML="<p>الأرشيف فاضي لسه</p>";
+}
+function addTask(){
+ let input=document.getElementById("taskInput"),time=document.getElementById("timeInput").value;
+ if(!input.value.trim())return alert("اكتب المهمة الأول");
+ if(time&&new Date(time)<=new Date())return alert("المعاد ده عدى، اختار معاد بعد دلوقتي");
+ tasks.push({text:input.value,time:time,notified:false,archived:false});
+ save();show();speak("تمام سجلت "+input.value);input.value="";addXP(10);
+}
 function archive(i){tasks[i].archived=true;save();show();addXP(50);alert("✅ برافو! خدت +50 XP ⭐")}
 function del(i){tasks.splice(i,1);save();show()}
-function speak(text){speechSynthesis.cancel();let m=new SpeechSynthesisUtterance(text);m.lang="ar-EG";speechSynthesis.speak(m)}
-function beep(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();[0,0.35,0.7].forEach(function(d){let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);o.frequency.value=950;g.gain.value=0.6;o.start(audioCtx.currentTime+d);o.stop(audioCtx.currentTime+d+0.25)})}
+function speak(text){
+ speechSynthesis.cancel();
+ let m=new SpeechSynthesisUtterance(text);m.lang="ar-EG";speechSynthesis.speak(m);
+}
+function beep(){
+ if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ audioCtx.resume();
+ [0,0.35,0.7].forEach(d=>{
+  let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.connect(g);g.connect(audioCtx.destination);
+  o.frequency.value=950;g.gain.value=0.6;
+  o.start(audioCtx.currentTime+d);o.stop(audioCtx.currentTime+d+0.25);
+ });
+}
 function testSound(){beep();speak("ده صوت المنبه")}
-function stopAlarm(){clearInterval(alarmTimer);alarmTimer=null;document.getElementById("stopBtn").style.display="none";speechSynthesis.cancel()}
-setInterval(function(){tasks.forEach(function(t){if(t.time&&!t.notified&&!t.archived&&new Date(t.time)<=new Date()){t.notified=true;save();document.getElementById("stopBtn").style.display="inline-block";if(navigator.vibrate)navigator.vibrate([500,200,500,200,500]);beep();speak("تنبيه عندك "+t.text);alarmTimer=setInterval(function(){beep();speak("تنبيه عندك "+t.text)},5000);alert("⏰⏰ عندك دلوقتي: "+t.text)}})},1000);
+function stopAlarm(){
+ clearInterval(alarmTimer);alarmTimer=null;
+ document.getElementById("stopBtn").style.display="none";speechSynthesis.cancel();
+}
+setInterval(()=>{
+ tasks.forEach(t=>{
+  if(t.time&&!t.notified&&!t.archived&&new Date(t.time)<=new Date()){
+   t.notified=true;save();
+   document.getElementById("stopBtn").style.display="inline-block";
+   if(navigator.vibrate)navigator.vibrate([500,200,500,200,500]);
+   beep();speak("تنبيه عندك "+t.text);
+   alarmTimer=setInterval(()=>{beep();speak("تنبيه عندك "+t.text)},5000);
+   alert("⏰⏰ عندك دلوقتي: "+t.text);
+  }
+ });
+},1000);
 if(localStorage.getItem("myBgImage"))applyBgImage(localStorage.getItem("myBgImage"));
-show();showXP();
+show();showXP();selectPlan(49,'شهر',document.querySelector('.plan'));
 </script>
 </body>
 </html>
