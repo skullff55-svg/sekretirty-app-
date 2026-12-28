@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سكرتيرتي</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:15px;margin:0;min-height:100vh;box-sizing:border-box;transition:background .4s;background-size:cover;background-position:center;background-attachment:fixed}
+h1{color:#00ff88;text-shadow:0 2px 6px #000}
+#clock{font-size:42px;font-weight:bold;color:#00ff88;text-shadow:0 2px 6px #000}
+#date,#levelBadge{color:#fff;text-shadow:0 1px 4px #000;margin-bottom:6px}
+.nav button{padding:9px 11px;margin:3px;border:none;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-weight:bold}
+.nav button.active{background:#00ff88;color:#000}
+.page{display:none}.page.active{display:block}
+.card{background:rgba(0,0,0,.55);border-radius:12px;padding:15px;margin:12px auto;width:92%;text-align:right;line-height:1.9;box-sizing:border-box}
+input{padding:12px;width:92%;margin:6px 0;border-radius:10px;border:none;font-size:16px;box-sizing:border-box}
+button.main{padding:12px 16px;margin:5px;border:none;border-radius:10px;background:#00ff88;font-weight:bold;font-size:16px}
+button.orange{background:#ff7900;color:#fff}
+button.whats{background:#25d366;color:#fff}
+#stopBtn{background:red;color:#fff;display:none;font-size:20px;padding:18px 30px;border:none;border-radius:12px}
+ul{list-style:none;padding:0}
+li{background:rgba(0,0,0,.55);margin:10px auto;padding:12px;border-radius:10px;width:92%;display:flex;justify-content:space-between;align-items:center;text-align:right;box-sizing:border-box}
+li small{color:#00ff88;display:block}
+li button{border:none;border-radius:8px;padding:8px;font-weight:bold;margin:2px}
+.done{background:#00ff88}.del{background:#ff4757;color:#fff}
+.theme{width:70px;height:70px;border-radius:14px;border:3px solid #fff;margin:6px;cursor:pointer;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000}
+.bar{background:rgba(255,255,255,.25);border-radius:20px;height:24px;width:92%;margin:10px auto;overflow:hidden}
+.bar div{background:#00ff88;height:100%;width:0%;transition:width .5s}
+.price{font-size:44px;font-weight:bold;color:#ffd700;text-align:center}
+.paynum{font-size:30px;font-weight:bold;color:#ff7900;text-align:center;letter-spacing:2px;direction:ltr}
+.upload{display:inline-block;padding:12px 16px;margin:5px;border-radius:10px;background:#00ff88;color:#000;font-weight:bold;font-size:16px;cursor:pointer}
+a{text-decoration:none}
+</style>
+</head>
+<body>
+<h1>🎙️ سكرتيرتي</h1>
+<div id="clock">--:--:--</div>
+<div id="date"></div>
+<div id="levelBadge"></div>
+<div class="nav">
+<button class="active" onclick="page('home',this)">الرئيسية 🏠</button>
+<button onclick="page('tasksPage',this)">المهام 📋</button>
+<button onclick="page('archivePage',this)">الأرشيف 🗂️</button>
+<button onclick="page('themePage',this)">الخلفية 🎨</button>
+<button onclick="page('xpPage',this)">مستواي ⭐</button>
+<button onclick="page('subPage',this)">الاشتراك 👑</button>
+</div>
+<button id="stopBtn" onclick="stopAlarm()">⏹️ وقف المنبه</button>
+<div id="home" class="page active">
+<div class="card">
+<h3>ده برنامج إيه؟ 🤔</h3>
+سكرتيرتي هو منظم مواعيد بالصوت. بتقوله عندك إيه وامتى، وهو يسجلها وينبهك بصوت لما المعاد ييجي، عشان متنساش حاجة.
+<h3>بيستخدم في إيه؟ 💡</h3>
+👔 <b>مدير شركة:</b> اجتماع الساعة 10، مكالمة مهمة الساعة 1<br>
+🎓 <b>طالب ثانوي:</b> درس فيزياء الساعة 5، مذاكرة رياضة الساعة 8<br>
+🏠 <b>في البيت:</b> دوا، مشاوير، مواعيد دكتور
+<h3>القواعد 📜</h3>
+1️⃣ اكتب المهمة أو قولها بمايك الكيبورد 🎤<br>
+2️⃣ اختار المعاد، ولازم يكون بعد الوقت الحالي<br>
+3️⃣ دوس إضافة، وسيب التطبيق مفتوح عشان المنبه يرن<br>
+4️⃣ خلصت المهمة؟ دوس "تم ✅" هتروح الأرشيف وتاخد XP ⭐
+</div>
+<button class="main" onclick="testSound()">جرب صوت المنبه 🔊</button>
+</div>
+<div id="tasksPage" class="page">
+<p>دوس على الخانة واستخدم مايك الكيبورد 🎤</p>
+<input id="taskInput" placeholder="عندك إيه؟ مثال: درس فيزياء">
+<input id="timeInput" type="datetime-local"><br>
+<button class="main" onclick="addTask()">إضافة ➕</button>
+<ul id="taskList"></ul>
+</div>
+<div id="archivePage" class="page">
+<h3>🗂️ المهام اللي خلصتها</h3>
+<ul id="archiveList"></ul>
+</div>
+<div id="themePage" class="page">
+<h3>🎨 اختار الخلفية</h3>
+<button class="theme" style="background:#111" onclick="setTheme('#111',false)">داكن</button>
+<button class="theme" style="background:linear-gradient(135deg,#0f2027,#2c5364)" onclick="setTheme('linear-gradient(135deg,#0f2027,#2c5364)',false)">أزرق</button>
+<button class="theme" style="background:linear-gradient(135deg,#41295a,#8e2de2)" onclick="setTheme('linear-gradient(135deg,#41295a,#8e2de2)',false)">بنفسجي</button>
+<button class="theme" style="background:linear-gradient(135deg,#134e5e,#71b280)" onclick="setTheme('linear-gradient(135deg,#134e5e,#71b280)',false)">أخضر</button><br>
+<button class="theme" style="background:linear-gradient(135deg,#ff512f,#dd2476)" onclick="setTheme('linear-gradient(135deg,#ff512f,#dd2476)',true)">غروب 👑</button>
+<button class="theme" style="background:linear-gradient(135deg,#bf953f,#fcf6ba,#aa771c)" onclick="setTheme('linear-gradient(135deg,#bf953f,#fcf6ba,#aa771c)',true)">ذهبي 👑</button>
+<p>اللي عليها 👑 للمشتركين بس</p>
+<label class="upload">📷 اختار صورة من المعرض
+<input type="file" accept="image/*" onchange="uploadBg(event)" style="display:none">
+</label><br>
+<button class="main" onclick="removeBg()">رجوع للخلفية الأساسية</button>
+</div>
+<div id="xpPage" class="page">
+<div class="card" style="text-align:center">
+<div style="font-size:60px">⭐</div>
+<h2 id="levelTitle"></h2>
+<p id="xpText"></p>
+<div class="bar"><div id="xpBar"></div></div>
+<p>إضافة مهمة: +10 XP<br>إنه
