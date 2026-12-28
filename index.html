@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>سكرتيرتي</title>
+<style>
+body{font-family:Arial;background:#111;color:#fff;text-align:center;padding:15px;margin:0;min-height:100vh;box-sizing:border-box;background-size:cover;background-position:center;background-attachment:fixed}
+h1{color:#00ff88;text-shadow:0 2px 6px #000}
+#clock{font-size:42px;font-weight:bold;color:#00ff88;text-shadow:0 2px 6px #000}
+#date,#levelBadge{color:#fff;text-shadow:0 1px 4px #000;margin-bottom:6px}
+.nav button{padding:9px 11px;margin:3px;border:none;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font-weight:bold}
+.nav button.active{background:#00ff88;color:#000}
+.page{display:none}.page.active{display:block}
+.card{background:rgba(0,0,0,.55);border-radius:12px;padding:15px;margin:12px auto;width:92%;text-align:right;line-height:1.9;box-sizing:border-box}
+input{padding:12px;width:92%;margin:6px 0;border-radius:10px;border:none;font-size:16px;box-sizing:border-box}
+button.main{padding:12px 16px;margin:5px;border:none;border-radius:10px;background:#00ff88;font-weight:bold;font-size:16px}
+button.orange{background:#ff7900;color:#fff}
+button.whats{background:#25d366;color:#fff}
+#stopBtn{background:red;color:#fff;display:none;font-size:20px;padding:18px 30px;border:none;border-radius:12px}
+ul{list-style:none;padding:0}
+li{background:rgba(0,0,0,.55);margin:10px auto;padding:12px;border-radius:10px;width:92%;display:flex;justify-content:space-between;align-items:center;text-align:right;box-sizing:border-box}
+li small{color:#00ff88;display:block}
+li button{border:none;border-radius:8px;padding:8px;font-weight:bold;margin:2px}
+.done{background:#00ff88}.del{background:#ff4757;color:#fff}
+.theme{width:70px;height:70px;border-radius:14px;border:3px solid #fff;margin:6px;cursor:pointer;font-weight:bold;color:#fff;text-shadow:0 1px 3px #000}
+.bar{background:rgba(255,255,255,.25);border-radius:20px;height:24px;width:92%;margin:10px auto;overflow:hidden}
+.bar div{background:#00ff88;height:100%;width:0%;transition:width .5s}
+.price{font-size:44px;font-weight:bold;color:#ffd700;text-align:center}
+.paynum{font-size:30px;font-weight:bold;color:#ff7900;text-align:center;letter-spacing:2px;direction:ltr}
+.upload{display:inline-block;padding:12px 16px;margin:5px;border-radius:10px;background:#00ff88;color:#000;font-weight:bold;font-size:16px;cursor:pointer}
+a{text-decoration:none}
+</style>
+</head>
+<body>
+<h1>🎙️ سكرتيرتي</h1>
+<div id="clock">--:--:--</div>
+<div id="date"></div>
+<div id="levelBadge"></div>
+<div class="nav">
+<button class="active" onclick="page('home',this)">الرئيسية 🏠</button>
+<button onclick="page('tasksPage',this)">المهام 📋</button>
+<button onclick="page('archivePage',this)">الأرشيف 🗂️</button>
+<button onclick="page('themePage',this)">الخلفية 🎨</button>
+<button onclick="page('xpPage',this)">مستواي ⭐</button>
+<button onclick="page('subPage',this)">الاشتراك 👑</button>
+</div>
+<button id="stopBtn" onclick="stopAlarm()">⏹️ وقف المنبه</button>
+<div id="home" class="page active">
+<div class="card">
+<h3>ده برنامج إيه؟ 🤔</h3>
+سكرتيرتي هو منظم مواعيد بالصوت. بتقوله عندك إيه وامتى، وهو يسجلها وينبهك بصوت لما المعاد ييجي، عشان متنساش حاجة.
+<h3>بيستخدم في إيه؟ 💡</h3>
+👔 <b>مدير شركة:</b> اجتماع الساعة 10، مكالمة مهمة الساعة 1<br>
+🎓 <b>طالب ثانوي:</b> درس فيزياء الساعة 5، مذاكرة رياضة الساعة 8<br>
+🏠 <b>في البيت:</b> دوا، مشاوير، مواعيد دكتور
+<h3>القواعد 📜</h3>
+1️⃣ اكتب المهمة أو قولها بمايك الكيبورد 🎤<br>
+2️⃣ اختار المعاد، ولازم يكون بعد الوقت الحالي<br>
+3️⃣ دوس إضافة، وسيب التطبيق مفتوح عشان المنبه يرن<br>
+4️⃣ خلصت المهمة؟ دوس "تم ✅" هتروح الأرشيف وتاخد XP ⭐
+</div>
+<button class="main" onclick="testSound()">جرب صوت المنبه 🔊</button>
+</div>
+<div id="tasksPage" class="page">
+<p>دوس على الخانة واستخدم مايك الكيبورد 🎤</p>
+<input id="taskInput" placeholder="عندك إيه؟ مثال: درس فيزياء">
+<input id="timeInput" type="datetime-local"><br>
+<button class="main" onclick="addTask()">إضافة ➕</button>
+<ul id="taskList"></ul>
+</div>
+<div id="archivePage" class="page"><h3>🗂️ المهام اللي خلصتها</h3><ul id="archiveList"></ul></div>
+<div id="themePage" class="page">
+<h3>🎨 اختار الخلفية</h3>
+<button class="theme" style="background:#111" onclick="setTheme('#111',false)">داكن</button>
+<button class="theme" style="background:linear-gradient(135deg,#0f2027,#2c5364)" onclick="setTheme('linear-gradient(135deg,#0f2027,#2c5364)',false)">أزرق</button>
+<button class="theme" style="background:linear-gradient(135deg,#41295a,#8e2de2)" onclick="setTheme('linear-gradient(135deg,#41295a,#8e2de2)',false)">بنفسجي</button>
+<button class="theme" style="background:linear-gradient(135deg,#134e5e,#71b280)" onclick="setTheme('linear-gradient(135deg,#134e5e,#71b280)',false)">أخضر</button><br>
+<button class="theme" style="background:linear-gradient(135deg,#ff512f,#dd2476)" onclick="setTheme('linear-gradient(135deg,#ff512f,#dd2476)',true)">غروب 👑</button>
+<button class="theme" style="background:linear-gradient(135deg,#bf953f,#fcf6ba,#aa771c)" onclick="setTheme('linear-gradient(135deg,#bf953f,#fcf6ba,#aa771c)',true)">ذهبي 👑</button>
+<p>اللي عليها 👑 للمشتركين بس</p>
+<label class="upload">📷 اختار صورة من المعرض<input type="file" accept="image/*" onchange="uploadBg(event)" style="display:none"></label><br>
+<button class="main" onclick="removeBg()">رجوع للخلفية الأساسية</button>
+</div>
+<div id="xpPage" class="page">
+<div class="card" style="text-align:center">
+<div style="font-size:60px">⭐</div>
+<h2 id="levelTitle"></h2><p id="xpText"></p>
+<div class="bar"><div id="xpBar"></div></div>
+<p>إضافة مهمة: +10 XP<br>إنهاء مهمة: +50 XP<br>كل 100 XP = مستوى جديد 🚀</p>
+</div>
+</div>
+<div id="subPage" class="page">
+<div class="card">
+<h3 style="text-align:center">👑 اشتراك سكرتيرتي برو</h3>
+<div class="price">49 جنيه</div>
+<p style="text-align:center">في الشهر</p>
+✅ خلفيات حصرية 👑<br>✅ دعم التطبيق وتطويره<br>✅ مميزات جديدة أول بأول
+</div>
+<div id="subBox">
+<div class="card" style="text-align:center">
+<h3>🟠 ادفع أورانج كاش</h3>
+<p>حوّل <b>49 جنيه</b> على الرقم ده:</p>
+<div class="paynum">01212199971</div>
+<button class="main orange" onclick="copyNumber()">نسخ الرقم 📋</button><br>
+<p style="text-align:right">1️⃣ حوّل 49 جنيه أورانج كاش على الرقم<br>2️⃣ خد سكرين شوت للتحويل<br>3️⃣ ابعته واتساب، وهيوصلك كود التفعيل</p>
+<a href="https://wa.me/201212199971" target="_blank"><button class="main whats">ابعت سكرين شوت واتساب 💬</button></a>
+</div>
+<p>وصلك كود التفعيل؟ اكتبه هنا:</p>
+<input id="codeInput" placeholder="كود التفعيل مثال: SEK-XXXX-XXXX">
+<button class="main" onclick="activate()">تفعيل الاشتراك 👑</button>
+</div>
+<p id="subStatus"></p>
+</div>
+<script>
+let tasks=JSON.parse(localStorage.getItem("myTasks5"))||[];
+let xp=parseInt(localStorage.getItem("myXP"))||0;
+let subUntil=parseInt(localStorage.getItem("mySubUntil"))||0;
+let subscribed=Date.now()<subUntil;
+let alarmTimer=null,audioCtx=null;
+let titles=["مبتدئ 🌱","منظم 📋","نشيط ⚡","محترف 🔥","أسطورة 👑"];
+let validHashes=["8959338430043945","4098029747269641","5229227668063733","5908754914864951","5217381249543722","8408047540429334","5276337669597125","31099317798590","2926587086188886","4220034261576150","2017947964673227","4162695604416283","2146106969523665","8045110595266679","300650325036139","763237699547474","197370348372353","3574706207004029","6452599880015363","1277654991570071"];
+function hashCode(s,seed=7){let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0;i<s.length;i++){let c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return String(4294967296*(2097151&h2)+(h1>>>0))}
+document.body.style.background=localStorage.getItem("myTheme")||"#111";
+function page(id,btn){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));document.getElementById(id).classList.add("active");btn.classList.add("active")}
+setInterval(()=>{let n=new Date();document.getElementById("clock").textContent=n.toLocaleTimeString("ar-EG");document.getElementById("date").textContent=n.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"})},1000);
+function level(){return Math.floor(xp/100)+1}
+function showXP(){subscribed=Date.now()<subUntil;let lv=level(),title=titles[Math.min(lv-1,titles.length-1)];document.getElementById("levelBadge").textContent="⭐ المستوى "+lv+" | "+title+" | "+xp+" XP"+(subscribed?" | 👑 برو":"");document.getElementById("levelTitle").textContent="المستوى "+lv+" - "+title;document.getElementById("xpText").textContent=xp+" XP، فاضلك "+(100-(xp%100))+" على المستوى اللي بعده";document.getElementById("xpBar").style.width=(xp%100)+"%";document.getElementById("subStatus").textContent=subscribed?"✅ انت برو 👑 فاضلك "+Math.ceil((subUntil-Date.now())/86400000)+" يوم على انتهاء الاشتراك":"انت على الخطة المجانية";document.getElementById("subBox").style.display=subscribed?"none":"block"}
+function addXP(n){let before=level();xp+=n;localStorage.setItem("myXP",xp);showXP();if(level()>before){beep();alert("🎉 مبروك! طلعت للمستوى "+level())}}
+function setTheme(bg,pro){subscribed=Date.now()<subUntil;if(pro&&!subscribed)return alert("👑 الخلفية دي للمشتركين بس، اشترك بـ 49 جنيه من صفحة الاشتراك");localStorage.removeItem("myBgImage");document.body.style.backgroundImage="none";document.body.style.background=bg;localStorage.setItem("myTheme",bg)}
+function applyBgImage(data){document.body.style.backgroundImage="url("+data+")";document.body.style.backgroundSize="cover";document.body.style.backgroundPosition="center";document.body.style.backgroundAttachment="fixed"}
+function uploadBg(event){let file=event.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=function(e){let img=new Image();img.onload=function(){let canvas=document.createElement("canvas");let scale=Math.min(1,1080/img.width);canvas.width=img.width*scale;canvas.height=img.height*scale;canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);let data=canvas
